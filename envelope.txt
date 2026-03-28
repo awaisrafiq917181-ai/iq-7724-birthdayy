@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Letter Animation</title>
+    <style>
+        :root {
+            --bg-color: #ffeaa7;
+            --env-back: #c0392b;
+            --env-flap: #eb4d4b;
+            --env-left: #ff7979;
+            --env-right: #ff6b81;
+            --env-bottom: #ff4757;
+            --paper: #fffdf5;
+            --text-color: #d63031;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, var(--bg-color) 0%, #ffcccb 100%);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 90vw;
+            max-width: 450px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .hint {
+            position: absolute;
+            top: -50px;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            animation: bounce 1.5s infinite ease-in-out;
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.5);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1.5 / 1;
+            perspective: 1200px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--env-back);
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .fold {
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+        }
+
+        /* Using clip-path to create the geometric envelope folds */
+        .left-fold {
+            background: var(--env-left);
+            clip-path: polygon(0 0, 50% 50%, 0 100%);
+            z-index: 3;
+        }
+
+        .right-fold {
+            background: var(--env-right);
+            clip-path: polygon(100% 0, 50% 50%, 100% 100%);
+            z-index: 3;
+        }
+
+        .bottom-fold {
+            background: var(--env-bottom);
+            clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+            z-index: 4;
+        }
+
+        .top-flap {
+            background: var(--env-flap);
+            clip-path: polygon(0 0, 100% 0, 50% 50%);
+            z-index: 5;
+            transform-origin: top;
+            /* Closing transition: wait for letter, then flap down */
+            transition: transform 0.6s ease 0.4s, z-index 0s 0.7s;
+        }
+
+        .seal {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(35px, 10vw, 55px);
+            z-index: 6;
+            transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .letter {
+            position: absolute;
+            inset: 4% 5% 4% 5%;
+            background: var(--paper);
+            border-radius: 8px;
+            z-index: 2;
+            padding: clamp(10px, 3vw, 25px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-color);
+            /* Closing transition: slide down fast */
+            transition: transform 0.5s ease;
+            /* subtle paper texture effect */
+            background-image: repeating-linear-gradient(transparent, transparent 28px, rgba(214, 48, 49, 0.1) 28px, rgba(214, 48, 49, 0.1) 29px);
+            background-position: 0 10px;
+        }
+
+        .letter h1 {
+            margin: 0 0 10px 0;
+            font-size: clamp(18px, 5vw, 26px);
+            background: var(--paper); /* cover lines behind text */
+            padding: 0 10px;
+        }
+
+        .letter p {
+            margin: 5px 0;
+            font-size: clamp(12px, 3.5vw, 16px);
+            line-height: 1.5;
+            font-weight: 600;
+            background: var(--paper);
+            padding: 0 5px;
+        }
+
+        .hearts-deco {
+            margin-top: 15px;
+            font-size: clamp(16px, 4vw, 22px);
+            letter-spacing: 5px;
+            background: var(--paper);
+        }
+
+        /* --- OPEN STATE STYLES --- */
+
+        .envelope.open .top-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+            /* Opening transition: flap up immediately */
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0s, z-index 0s 0.3s;
+        }
+
+        .envelope.open .seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(2.5) rotate(15deg);
+        }
+
+        .envelope.open .letter {
+            transform: translateY(-48%);
+            /* Opening transition: wait for flap, then slide up bouncing */
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s;
+        }
+
+        /* --- PARTICLE SYSTEM --- */
+        .particles-container {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: explode 1.8s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { 
+                transform: translate(-50%, -50%) scale(0.5); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translate(var(--tx), var(--ty)) scale(var(--s)) rotate(var(--rot)); 
+                opacity: 0; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles-container" id="particles"></div>
+
+    <div class="container">
+        <div class="hint" id="hint">Open me... 🥺</div>
+        
+        <div class="envelope-wrapper">
+            <div class="envelope" id="envelope">
+                <div class="letter">
+                    <h1>To my Crush 💌</h1>
+                    <p>Every time I see you,</p>
+                    <p>my heart skips a beat.</p>
+                    <p>Will you be mine?</p>
+                    <div class="hearts-deco">💖🥰💘</div>
+                </div>
+                
+                <div class="fold left-fold"></div>
+                <div class="fold right-fold"></div>
+                <div class="fold bottom-fold"></div>
+                <div class="fold top-flap"></div>
+                <div class="seal">❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const particlesContainer = document.getElementById('particles');
+        const hint = document.getElementById('hint');
+
+        envelope.addEventListener('click', () => {
+            const isOpen = envelope.classList.contains('open');
+            
+            if (!isOpen) {
+                envelope.classList.add('open');
+                hint.style.opacity = '0';
+                hint.style.transition = 'opacity 0.3s';
+                spawnParticles();
+            } else {
+                envelope.classList.remove('open');
+                setTimeout(() => {
+                    hint.style.opacity = '1';
+                }, 1000); // Show hint again after closed
+            }
+        });
+
+        function spawnParticles() {
+            const emojis = ['❤️', '💖', '💘', '💕', '✨', '🥰'];
+            const rect = envelope.getBoundingClientRect();
+            // Origin at the center of the envelope
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+
+                // Random math for explosion trajectory
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 200;
+                
+                // Bias Y slightly upwards to look like they are flying out
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 100; 
+                
+                const rot = (Math.random() - 0.5) * 360;
+                const scale = 0.8 + Math.random() * 1.5;
+
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+                particle.style.setProperty('--rot', `${rot}deg`);
+                particle.style.setProperty('--s', scale);
+
+                particle.style.left = `${startX}px`;
+                particle.style.top = `${startY}px`;
+
+                particlesContainer.appendChild(particle);
+
+                // Cleanup DOM
+                setTimeout(() => {
+                    particle.remove();
+                }, 1800);
+            }
+        }
+    </script>
+</body>
+</html>

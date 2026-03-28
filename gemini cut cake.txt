@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Cake Cut</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #fff0f5 0%, #ffe4e1 100%);
+            font-family: 'Comic Sans MS', 'Fredoka One', 'Marker Felt', cursive, sans-serif;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #ff4757;
+            text-align: center;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            margin-bottom: 60px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .scene {
+            position: relative;
+            width: 240px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .scene:active {
+            transform: scale(0.95);
+        }
+
+        .plate {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 50px;
+            background: #f1f2f6;
+            border-radius: 50%;
+            z-index: 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15), 
+                        inset 0 -4px 10px rgba(0,0,0,0.05);
+            border: 3px solid #ffffff;
+        }
+
+        .cake-half {
+            position: relative;
+            width: 120px;
+            height: 140px;
+            background: linear-gradient(
+                to bottom,
+                #FF99CC 0%, #FF99CC 25%,   /* Pink icing */
+                #6B3E2E 25%, #6B3E2E 45%, /* Chocolate sponge */
+                #FFFACD 45%, #FFFACD 55%, /* Cream filling */
+                #6B3E2E 55%, #6B3E2E 75%, /* Chocolate sponge */
+                #FFFACD 75%, #FFFACD 85%, /* Cream filling */
+                #6B3E2E 85%, #6B3E2E 100% /* Chocolate sponge */
+            );
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
+        }
+
+        .left {
+            border-radius: 20px 0 0 10px;
+        }
+
+        .right {
+            border-radius: 0 20px 10px 0;
+        }
+
+        /* Icing Drips */
+        .drips {
+            position: absolute;
+            top: 30px; 
+            left: 15px;
+            width: 16px;
+            height: 25px;
+            background: #FF99CC;
+            border-radius: 10px;
+            box-shadow: 25px 8px 0 0 #FF99CC,
+                        50px -5px 0 0 #FF99CC,
+                        75px 12px 0 0 #FF99CC;
+            z-index: 3;
+        }
+
+        .right .drips {
+            left: 5px;
+            box-shadow: 25px -4px 0 0 #FF99CC,
+                        50px 10px 0 0 #FF99CC,
+                        75px 2px 0 0 #FF99CC;
+        }
+
+        /* Candles */
+        .candle {
+            position: absolute;
+            bottom: 100%;
+            width: 16px;
+            height: 50px;
+            background: repeating-linear-gradient(
+                -45deg, 
+                #ffffff, 
+                #ffffff 5px, 
+                #ff4757 5px, 
+                #ff4757 10px
+            );
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-bottom: none;
+        }
+
+        .left .candle {
+            right: 25px;
+        }
+
+        .right .candle {
+            left: 25px;
+        }
+
+        .flame {
+            position: absolute;
+            bottom: 115%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 22px;
+            background: #ffa502;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px #ff7f50, 0 0 25px #ff7f50;
+            animation: flicker 0.5s infinite alternate;
+            transition: opacity 0.3s ease;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-3deg); opacity: 0.9; }
+            100% { transform: translateX(-50%) scale(1.1) rotate(3deg); opacity: 1; }
+        }
+
+        /* Knife */
+        .knife {
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%) scaleY(-1) rotate(20deg);
+            font-size: 80px;
+            opacity: 0;
+            transition: all 0.3s ease-in;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Confetti */
+        #confetti-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="msg">Tap the Cake to Cut! 🎂</h1>
+    
+    <div class="container">
+        <div class="scene" id="scene">
+            <div class="plate"></div>
+            
+            <div class="knife" id="knife">🔪</div>
+            
+            <div class="cake-half left" id="left">
+                <div class="drips"></div>
+                <div class="candle">
+                    <div class="flame"></div>
+                </div>
+            </div>
+            
+            <div class="cake-half right" id="right">
+                <div class="drips"></div>
+                <div class="candle">
+                    <div class="flame"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        const knife = document.getElementById('knife');
+        const leftHalf = document.getElementById('left');
+        const rightHalf = document.getElementById('right');
+        const msg = document.getElementById('msg');
+        const flames = document.querySelectorAll('.flame');
+        const confettiContainer = document.getElementById('confetti-container');
+        let isCut = false;
+
+        function throwConfetti() {
+            const emojis = ['🎉', '🎈', '✨', '💖', '🎁', '🍰'];
+            const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#ff69b4', '#f1c40f'];
+
+            for (let i = 0; i < 80; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti-piece';
+
+                if (Math.random() > 0.5) {
+                    conf.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    conf.style.fontSize = Math.random() * 20 + 15 + 'px';
+                } else {
+                    conf.style.width = Math.random() * 10 + 5 + 'px';
+                    conf.style.height = Math.random() * 10 + 5 + 'px';
+                    conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                }
+
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = -50 + 'px';
+                conf.style.animationDuration = Math.random() * 3 + 2 + 's';
+                conf.style.animationDelay = Math.random() * 0.5 + 's';
+
+                confettiContainer.appendChild(conf);
+                
+                // Cleanup to prevent memory issues
+                setTimeout(() => {
+                    conf.remove();
+                }, 6000);
+            }
+        }
+
+        scene.addEventListener('click', () => {
+            if (isCut) return;
+            isCut = true;
+
+            // Blow out candles and change text
+            msg.innerText = "Slicing...";
+            msg.style.transform = "scale(1.1)";
+            msg.style.color = "#ff7f50";
+            
+            flames.forEach(flame => {
+                flame.style.opacity = '0';
+                flame.style.animation = 'none';
+            });
+
+            // Bring knife down
+            knife.style.opacity = '1';
+            knife.style.transform = 'translate(-50%, 60px) scaleY(-1) rotate(20deg)';
+
+            // Slice through
+            setTimeout(() => {
+                knife.style.transition = 'all 0.2s linear';
+                knife.style.transform = 'translate(-50%, 160px) scaleY(-1) rotate(20deg)';
+
+                // Split cake halves apart
+                setTimeout(() => {
+                    leftHalf.style.transform = 'translateX(-45px) rotate(-6deg)';
+                    rightHalf.style.transform = 'translateX(45px) rotate(6deg)';
+                    
+                    // Hide knife
+                    knife.style.opacity = '0';
+                    knife.style.transform = 'translate(-50%, 250px) scaleY(-1) rotate(20deg)';
+
+                    // Celebrate!
+                    setTimeout(() => {
+                        msg.innerText = "Happy Birthday! 🎉";
+                        msg.style.transform = "scale(1)";
+                        msg.style.color = "#ff4757";
+                        throwConfetti();
+                    }, 300);
+
+                }, 150);
+            }, 300);
+        });
+    </script>
+</body>
+</html>
